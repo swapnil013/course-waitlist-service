@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: course-waitlist-service
+  jackson:
+    default-property-inclusion: non_null
+
+# Only the health probe is exposed.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+# The single course offering this service manages.
+offering:
+  code: CS201
+  capacity: 3
+  prerequisites:
+    - CS101

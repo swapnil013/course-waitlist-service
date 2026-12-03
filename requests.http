@@ -1,0 +1,83 @@
+### Walkthrough (offering CS201, capacity 3, prerequisite CS101)
+### Run the requests top to bottom against a freshly started service.
+
+### 1. Learners and their completed courses
+PUT http://localhost:8080/api/learners/amy/completed-courses
+Content-Type: application/json
+
+{"courses": ["CS101"]}
+
+###
+PUT http://localhost:8080/api/learners/ben/completed-courses
+Content-Type: application/json
+
+{"courses": ["CS101"]}
+
+###
+PUT http://localhost:8080/api/learners/cat/completed-courses
+Content-Type: application/json
+
+{"courses": ["CS101"]}
+
+###
+PUT http://localhost:8080/api/learners/dan/completed-courses
+Content-Type: application/json
+
+{"courses": ["CS101"]}
+
+###
+PUT http://localhost:8080/api/learners/eve/completed-courses
+Content-Type: application/json
+
+{"courses": ["MA100"]}
+
+### 2. Fill the three seats (201 each)
+POST http://localhost:8080/api/offering/enrollments
+Content-Type: application/json
+
+{"learnerId": "amy"}
+
+###
+POST http://localhost:8080/api/offering/enrollments
+Content-Type: application/json
+
+{"learnerId": "ben"}
+
+###
+POST http://localhost:8080/api/offering/enrollments
+Content-Type: application/json
+
+{"learnerId": "cat"}
+
+### 3. Course is full: dan joins the waitlist (202, position 1)
+POST http://localhost:8080/api/offering/enrollments
+Content-Type: application/json
+
+{"learnerId": "dan"}
+
+### 4. Duplicate request: 200 ALREADY_WAITLISTED, nothing new recorded
+POST http://localhost:8080/api/offering/enrollments
+Content-Type: application/json
+
+{"learnerId": "dan"}
+
+### 5. Missing prerequisite: 422 NOT_ELIGIBLE
+POST http://localhost:8080/api/offering/enrollments
+Content-Type: application/json
+
+{"learnerId": "eve"}
+
+### 6. Roster and waitlist
+GET http://localhost:8080/api/offering
+
+### 6b. Where does one learner stand? (200 with state and waitlistPosition, 404 if not registered)
+GET http://localhost:8080/api/offering/enrollments/dan
+
+### 7. amy drops: dan is promoted
+DELETE http://localhost:8080/api/offering/enrollments/amy
+
+### 8. Dropping again: 404 NOT_REGISTERED, state unchanged
+DELETE http://localhost:8080/api/offering/enrollments/amy
+
+### 9. Final state
+GET http://localhost:8080/api/offering
